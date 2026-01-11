@@ -36,6 +36,21 @@ body, html {
   z-index:0;
 }
 
+/* ===== MENSAJE INICIAL ===== */
+#mensaje-inicial {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  color: #1a3b5d;
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+  padding: 20px 30px;
+  border-radius: 20px;
+  z-index: 2;
+}
+
 /* ===== CALCULADORA ===== */
 .container {
   position:relative;
@@ -148,6 +163,11 @@ input:focus {
 <div id="carousel-bg"></div>
 <div class="overlay"></div>
 
+<!-- MENSAJE INICIAL -->
+<div id="mensaje-inicial">
+  Haz clic o mueve el mouse para mostrar la calculadora
+</div>
+
 <!-- CALCULADORA -->
 <div class="container hidden" id="calculadora">
   <h2>Calculadora Running</h2>
@@ -172,10 +192,12 @@ input:focus {
 <script>
 /* ===== MOSTRAR / OCULTAR CALCULADORA ===== */
 const calc = document.getElementById('calculadora');
+const mensaje = document.getElementById('mensaje-inicial'); // mensaje inicial
 let hideTimeout;
 
 function mostrarCalc() {
   calc.classList.remove('hidden');
+  mensaje.style.display = 'none'; // ocultar mensaje
   clearTimeout(hideTimeout);
 
   hideTimeout = setTimeout(() => {
@@ -184,6 +206,7 @@ function mostrarCalc() {
 }
 
 document.addEventListener('mousemove', mostrarCalc);
+document.addEventListener('click', mostrarCalc); // también al hacer clic
 </script>
 
 <script>
@@ -240,7 +263,7 @@ btnClear.onclick=()=>{
 
 <script>
 /* ===== CARRUSEL ===== */
-const imagenes=['imagen.jpg','imagen2.jpg','imagen3.jpg','imagen4.jpg','imagen5.jpg','imagen6.jpg','imagen7.jpg',];
+const imagenes=['imagen.jpg','imagen2.jpg','imagen3.jpg','imagen4.jpg','imagen6.jpg','imagen7.jpg'];
 let i=0;
 const fondo=document.getElementById('carousel-bg');
 
