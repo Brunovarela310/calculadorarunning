@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Running</title>
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI', sans-serif; }
+
+body, html {
+  height:100%; width:100%;
+  display:flex; justify-content:center; align-items:center;
+  overflow:hidden;
+}
+
+/* ===== CARRUSEL DE FONDO ===== */
+#carousel-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 30% center;
+  z-index: -2;
+}
+
+/* Overlay */
+.overlay {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(255,255,255,0.65);
+  z-index:0;
+}
+
+/* ===== CALCULADORA ===== */
+.container {
+  position:relative;
+  z-index:1;
+  background: linear-gradient(145deg,#e0f7ff,#ffffff);
+  padding:40px 45px;
+  border-radius:30px;
+  max-width:480px;
+  width:90%;
+  box-shadow:0 25px 50px rgba(0,0,0,0.25);
+  transition: 
+    opacity 0.6s ease,
+    transform .3s ease,
+    box-shadow .3s ease;
+}
+
+/* INVISIBLE */
+.container.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.container:hover {
+  transform:translateY(-5px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.3);
+}
+
+h2 {
+  text-align:center;
+  color:#1a3b5d;
+  font-weight:900;
+  font-size:2rem;
+  margin-bottom:25px;
+}
+
+label {
+  display:block;
+  margin:15px 0 5px;
+  font-weight:600;
+  color:#1a3b5d;
+}
+
+input[type="number"], input[type="text"] {
+  width:100%;
+  padding:14px 18px;
+  border-radius:14px;
+  border:2px solid #cfefff;
+  background:#f0f9ff;
+  color:#1a3b5d;
+  font-size:1.05rem;
+  font-weight:500;
+  transition:all .3s;
+  margin-bottom:10px;
+}
+
+input:focus {
+  border-color:#7bbfff;
+  background:#fff;
+  outline:none;
+  box-shadow:0 0 12px rgba(123,191,255,0.4);
+}
+
+.error {
+  color:#d93025;
+  font-weight:700;
+  text-align:center;
+  min-height:24px;
+}
+
+.buttons {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:15px;
+}
+
+.buttons button {
+  width:48%;
+  padding:14px 0;
+  border:none;
+  border-radius:18px;
+  color:#fff;
+  font-size:1.15rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .3s ease,transform .2s ease;
+}
+
+#btnCalcular {
+  background:linear-gradient(135deg,#7bbfff,#4fa0ff);
+  box-shadow:0 8px 25px rgba(0,64,128,0.3);
+}
+#btnCalcular:hover {
+  background:linear-gradient(135deg,#4fa0ff,#1c7aff);
+  transform:translateY(-2px);
+}
+
+#btnClear {
+  background:#ff6b6b;
+}
+#btnClear:hover {
+  background:#ff4c4c;
+  transform:translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<div id="carousel-bg"></div>
+<div class="overlay"></div>
+
+<!-- CALCULADORA -->
+<div class="container hidden" id="calculadora">
+  <h2>Calculadora Running</h2>
+
+  <label>Distancia (km)</label>
+  <input type="number" id="distancia" placeholder="Ej: 5">
+
+  <label>Ritmo (mm:ss por km)</label>
+  <input type="text" id="ritmo" placeholder="Ej: 5:30">
+
+  <label>Tiempo total (hh:mm:ss)</label>
+  <input type="text" id="tiempo" placeholder="Ej: 00:25:30">
+
+  <div class="error" id="error"></div>
+
+  <div class="buttons">
+    <button id="btnCalcular">Calcular</button>
+    <button id="btnClear">Clear</button>
+  </div>
+</div>
+
+<script>
+/* ===== MOSTRAR / OCULTAR CALCULADORA ===== */
+const calc = document.getElementById('calculadora');
+let hideTimeout;
+
+function mostrarCalc() {
+  calc.classList.remove('hidden');
+  clearTimeout(hideTimeout);
+
+  hideTimeout = setTimeout(() => {
+    calc.classList.add('hidden');
+  }, 15000); // 15 segundos
+}
+
+document.addEventListener('mousemove', mostrarCalc);
+</script>
+
+<script>
+/* ===== LÓGICA CALCULADORA ===== */
+const distanciaInput = document.getElementById('distancia');
+const ritmoInput = document.getElementById('ritmo');
+const tiempoInput = document.getElementById('tiempo');
+const errorDiv = document.getElementById('error');
+
+function parseTime(hms){
+  const p=hms.split(':').map(Number);
+  if(p.length!==3) return null;
+  if(p[1]>59||p[2]>59) return null;
+  return p[0]*3600+p[1]*60+p[2];
+}
+function parsePace(ms){
+  const p=ms.split(':').map(Number);
+  if(p.length!==2||p[1]>59) return null;
+  return p[0]*60+p[1];
+}
+function formatTime(s){
+  return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function formatPace(s){
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+btnCalcular.onclick=()=>{
+  errorDiv.innerText='';
+  const d=parseFloat(distanciaInput.value);
+  if(!d||d<=0){errorDiv.innerText='Distancia inválida';return;}
+
+  if(ritmoInput.value && tiempoInput.value){errorDiv.innerText='Usá solo uno';return;}
+  if(!ritmoInput.value && !tiempoInput.value){errorDiv.innerText='Falta ritmo o tiempo';return;}
+
+  if(ritmoInput.value){
+    const r=parsePace(ritmoInput.value);
+    if(!r){errorDiv.innerText='Ritmo inválido';return;}
+    tiempoInput.value=formatTime(Math.round(r*d));
+  }else{
+    const t=parseTime(tiempoInput.value);
+    if(!t){errorDiv.innerText='Tiempo inválido';return;}
+    ritmoInput.value=formatPace(Math.round(t/d));
+  }
+}
+
+btnClear.onclick=()=>{
+  distanciaInput.value='';
+  ritmoInput.value='';
+  tiempoInput.value='';
+  errorDiv.innerText='';
+}
+</script>
+
+<script>
+/* ===== CARRUSEL ===== */
+const imagenes=['imagen.jpg','imagen2.jpg','imagen3.jpg','imagen4.jpg','imagen5.jpg','imagen6.jpg','imagen7.jpg',];
+let i=0;
+const fondo=document.getElementById('carousel-bg');
+
+imagenes.forEach(src=>{const img=new Image();img.src=src;});
+
+function cambiar(){
+  fondo.style.backgroundImage=`url('${imagenes[i]}')`;
+  i=(i+1)%imagenes.length;
+}
+cambiar();
+setInterval(cambiar,5000);
+</script>
+
+</body>
+</html>
